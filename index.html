@@ -4,367 +4,438 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111214">
 <title>NOVA KIOSK</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
 
 <style>
 :root{
---bg:#111214;--panel:#1b1c1f;--panel2:#25262a;
---text:#f5f5f5;--muted:#929398;--red:#e82127;
---line:rgba(255,255,255,.09)
+ --bg:#090a0c;
+ --panel:#15171a;
+ --text:#f5f5f5;
+ --muted:#858991;
+ --accent:#e82127;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;height:100dvh;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer}
-#app{height:100dvh;display:flex;flex-direction:column;padding:18px 24px 0;gap:13px}
-.topbar{height:42px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:19px;font-weight:700;letter-spacing:5px}
-.logo span{color:var(--red)}
-.topright{display:flex;align-items:center;gap:22px;color:var(--muted);font-size:12px}
-.clock{font-size:21px;color:white;font-weight:400}
-.main{flex:1;min-height:0;display:flex;gap:14px}
-.workspace{flex:1;min-width:0;overflow:hidden;border-radius:14px;background:#18191c;border:1px solid var(--line)}
-.page{display:none;height:100%;width:100%;overflow:auto;padding:24px}
-.page.active{display:block}
-.home-layout{height:100%;display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
-.welcome{background:linear-gradient(145deg,#292a2e,#18191c 75%);border-radius:12px;padding:30px;display:flex;flex-direction:column;justify-content:space-between}
-.eyebrow{font-size:11px;color:#aaa;letter-spacing:3px}
-.welcome h1{font-size:clamp(32px,5vw,65px);font-weight:300;letter-spacing:-3px;line-height:1.08;margin:15px 0}
-.welcome h1 span{color:#999}
-.welcome-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.muted{color:var(--muted);font-size:12px}
-.status{display:flex;gap:7px;align-items:center;color:#aaa;font-size:10px}
-.dot{width:7px;height:7px;background:#58bd80;border-radius:50%}
-.home-right{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
-.tile{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
-.tile:hover{background:#2a2b30;border-color:#555}
-.tile-icon{font-size:25px;color:#ddd}
-.tile-title{font-size:17px;font-weight:500}
-.tile-desc{font-size:11px;color:var(--muted);margin-top:6px}
-.side{width:205px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
-.side-card{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
-.side-label{color:var(--muted);font-size:10px;letter-spacing:1.5px}
-.side-value{font-size:27px;font-weight:300}
-.section-title{font-size:29px;font-weight:400;letter-spacing:-1px;margin:0 0 7px}
-.section-sub{font-size:12px;color:var(--muted);margin:0 0 22px}
-.back{border:0;background:transparent;color:#aaa;padding:5px 0 13px;font-size:12px}
-.back:hover{color:white}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.info-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-height:120px}
-.info-card h3{font-size:14px;font-weight:500;margin:0 0 12px}
-.info-card p{font-size:12px;color:var(--muted);line-height:1.6}
-.big-number{font-size:40px;font-weight:300;margin:8px 0}
-.action{background:#eee;color:#111;border:0;border-radius:7px;padding:11px 17px;font-size:11px;font-weight:600}
-.action:hover{background:white}
-.secondary{background:#303135;color:white}
-#globe{height:calc(100% - 85px);min-height:300px;width:100%;position:relative;overflow:hidden;border-radius:12px;background:#080b10}
-#globeViz{height:100%;width:100%}
-#globeStatus{position:absolute;bottom:14px;left:15px;color:#aaa;font-size:10px;letter-spacing:1px;pointer-events:none}
-.radar{width:min(65vw,350px);aspect-ratio:1;margin:15px auto;border-radius:50%;border:1px solid #555;position:relative;overflow:hidden;background:linear-gradient(90deg,transparent 49.8%,#555 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#555 50%,transparent 50.2%),repeating-radial-gradient(circle,transparent 0 24%,#444 24.4% 24.8%,transparent 25.2%)}
-.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(80,170,130,.02) 260deg,rgba(80,170,130,.5) 360deg);animation:spin 4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.radar-dot{width:7px;height:7px;position:absolute;border-radius:50%;background:#75d9a3;box-shadow:0 0 10px #75d9a3}
-.dock{height:64px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:0 4px}
-.dock-left{display:flex;gap:7px}
-.dock button{background:transparent;border:0;color:#85868b;height:46px;min-width:46px;padding:0 12px;border-radius:8px;font-size:17px}
-.dock button:hover,.dock button.selected{background:#292a2e;color:white}
-.dock button.selected{box-shadow:inset 0 -2px var(--red)}
-.bottom-right{font-size:10px;color:#999;display:flex;gap:13px}
-input[type=file]{display:none}
-audio{width:100%;margin-top:10px}
-select{background:#292a2e;color:white;border:1px solid var(--line);padding:10px;border-radius:7px}
-@media(max-width:800px){
-#app{padding:10px 10px 0;gap:9px}
-.side{display:none}
-.home-layout{grid-template-columns:1fr}
-.welcome{min-height:190px;padding:20px}
-.home-right{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.tile{padding:13px}
-.tile-title{font-size:14px}
-.page{padding:15px}
-.dock{height:56px}
-.dock-left{gap:1px}
-.dock button{min-width:35px;padding:0 7px;font-size:14px}
-.bottom-right{display:none}
-.topright{gap:10px}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,sans-serif;overflow:hidden;
 }
-@media(max-height:520px){
-#app{padding-top:6px;gap:6px}
-.topbar{height:30px}
-.dock{height:45px}
-.page{padding:12px}
-.welcome{padding:18px}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{height:100dvh;display:flex;flex-direction:column}
+header{
+ height:65px;padding:0 25px;display:flex;
+ align-items:center;justify-content:space-between;
+ border-bottom:1px solid #25272a;flex-shrink:0;
+}
+.logo{font-size:17px;font-weight:700;letter-spacing:4px}
+.status{font-size:11px;color:var(--muted)}
+main{flex:1;min-height:0;overflow:auto}
+.page{display:none;min-height:100%;padding:28px}
+.page.active{display:block}
+.heading{font-size:26px;font-weight:500;margin:0 0 8px}
+.sub{font-size:12px;color:var(--muted);margin-bottom:25px}
+.dock{
+ height:76px;background:#111315;border-top:1px solid #25272a;
+ display:flex;justify-content:center;align-items:center;
+ gap:10px;padding:8px;flex-shrink:0;
+}
+.nav{
+ border:0;background:transparent;color:#858991;
+ padding:10px 13px;border-radius:12px;
+ font-size:11px;min-width:55px;
+}
+.nav .ico{display:block;font-size:19px;margin-bottom:5px}
+.nav.active{color:white;background:#292c30}
+.card{
+ background:var(--panel);border:1px solid #292c30;
+ border-radius:16px;padding:20px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:14px;
+}
+.big{font-size:28px;font-weight:400;margin-top:15px}
+.small{font-size:11px;color:var(--muted)}
+#globe{
+ height:calc(100dvh - 220px);min-height:300px;
+ width:100%;border-radius:16px;overflow:hidden;
+}
+.world-info{
+ display:flex;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;margin-top:12px;
+}
+.field{
+ width:100%;background:#0c0e10;border:1px solid #34383d;
+ border-radius:10px;color:white;padding:14px;
+ outline:none;font-size:14px;
+}
+.field:focus{border-color:#777}
+.action{
+ background:#e82127;color:white;border:0;
+ padding:13px 20px;border-radius:10px;
+ font-size:12px;font-weight:600;
+}
+.action:disabled{opacity:.5}
+.coordinates-layout{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:18px;max-width:1000px;
+}
+.result-row{
+ display:flex;justify-content:space-between;
+ gap:12px;padding:13px 0;
+ border-bottom:1px solid #303438;font-size:12px;
+}
+.result-row span:first-child{color:var(--muted)}
+.result-row span:last-child{text-align:right;overflow-wrap:anywhere}
+#locationMap{
+ width:100%;height:350px;border:0;border-radius:14px;
+ background:#15171a;
+}
+.spotify-frame{
+ width:100%;height:400px;border:0;border-radius:14px;
+ background:#111;
+}
+.pill{
+ background:#202327;border:1px solid #35393e;
+ color:#ddd;border-radius:30px;padding:9px 15px;
+ font-size:11px;
+}
+.notice{font-size:10px;line-height:1.6;color:#999}
+@media(max-width:650px){
+ header{height:55px;padding:0 16px}
+ .page{padding:18px}
+ .coordinates-layout{grid-template-columns:1fr}
+ #locationMap{height:300px}
+ .dock{height:70px;gap:0;justify-content:space-around;padding:5px 2px}
+ .nav{padding:9px 5px;min-width:0;font-size:9px}
+ .nav .ico{font-size:17px}
+ .spotify-frame{height:380px}
 }
 </style>
 </head>
 
 <body>
-<div id="app">
-<header class="topbar">
- <div class="logo">NOVA<span>.</span></div>
- <div class="topright">
-  <span id="network">SYSTEM ONLINE</span>
-  <span class="clock" id="clock">00:00</span>
-  <span id="batteryTop">--%</span>
- </div>
+<div class="app">
+
+<header>
+ <div class="logo">NOVA</div>
+ <div class="status" id="clock">SYSTEM ONLINE</div>
+ <div class="status">KIOSK · 01</div>
 </header>
 
-<main class="main">
-<div class="workspace">
+<main>
 
 <section class="page active" id="home">
- <div class="home-layout">
-  <div class="welcome">
-   <div>
-    <div class="eyebrow">NOVA KIOSK</div>
-    <h1>Everything.<br><span>In one place.</span></h1>
-   </div>
-   <div class="welcome-bottom">
-    <div class="muted" id="date"></div>
-    <div class="status"><span class="dot"></span> SYSTEM READY</div>
-   </div>
+ <h1 class="heading">Good evening.</h1>
+ <div class="sub">NOVA KIOSK · PERSONAL CONTROL SYSTEM</div>
+ <div class="grid">
+  <div class="card" onclick="showPage('world')">
+   <div class="small">WORLD</div>
+   <div class="big">3D Globe</div>
+   <div class="small">Explore the planet</div>
   </div>
-  <div class="home-right">
-   <button class="tile" onclick="showPage('world')"><span class="tile-icon">◎</span><span><div class="tile-title">3D World</div><div class="tile-desc">Explore the planet</div></span></button>
-   <button class="tile" onclick="showPage('radar')"><span class="tile-icon">⌁</span><span><div class="tile-title">Radar</div><div class="tile-desc">Radar systems</div></span></button>
-   <button class="tile" onclick="showPage('energy')"><span class="tile-icon">ϟ</span><span><div class="tile-title">Energy</div><div class="tile-desc">Device information</div></span></button>
-   <button class="tile" onclick="showPage('music')"><span class="tile-icon">♫</span><span><div class="tile-title">Music</div><div class="tile-desc">Personal audio</div></span></button>
+  <div class="card" onclick="showPage('coordinates')">
+   <div class="small">LOCATION</div>
+   <div class="big">Coordinates</div>
+   <div class="small">Find any place</div>
+  </div>
+  <div class="card" onclick="showPage('spotify')">
+   <div class="small">MUSIC</div>
+   <div class="big">Spotify</div>
+   <div class="small">Music player</div>
+  </div>
+  <div class="card" onclick="showPage('energy')">
+   <div class="small">ENERGY</div>
+   <div class="big" id="homeBattery">--</div>
+   <div class="small">Device battery</div>
   </div>
  </div>
 </section>
 
 <section class="page" id="world">
- <button class="back" onclick="showPage('home')">← BACK</button>
- <h2 class="section-title">World Explorer</h2>
- <p class="section-sub">Interactive 3D Earth • Drag to rotate • Pinch to zoom</p>
- <div id="globe"><div id="globeViz"></div><div id="globeStatus">LOADING 3D EARTH...</div></div>
+ <h1 class="heading">World</h1>
+ <div class="sub">Explore the planet in 3D</div>
+ <div id="globe"></div>
+ <div class="world-info">
+  <span class="small">Drag to rotate · Pinch to zoom</span>
+  <span class="small">EARTH · 3D</span>
+ </div>
 </section>
 
-<section class="page" id="radar">
- <button class="back" onclick="showPage('home')">← BACK</button>
- <h2 class="section-title">Radar</h2>
- <p class="section-sub">Choose a radar mode.</p>
- <div style="display:flex;gap:9px;flex-wrap:wrap">
-  <button class="action" onclick="radarMode('people')">People</button>
-  <button class="action secondary" onclick="radarMode('aircraft')">Aircraft</button>
+<section class="page" id="coordinates">
+ <h1 class="heading">Coordinates</h1>
+ <div class="sub">LOCATION SEARCH SYSTEM</div>
+
+ <div class="coordinates-layout">
+  <div class="card">
+   <div class="small">ENTER COORDINATES</div>
+   <p style="font-size:12px;color:#aaa">Latitude (Enlik)</p>
+   <input class="field" id="lat" placeholder="40.4093" inputmode="decimal">
+   <p style="font-size:12px;color:#aaa;margin-top:18px">Longitude (Uzunluq)</p>
+   <input class="field" id="lon" placeholder="49.8671" inputmode="decimal">
+   <button class="action" style="width:100%;margin-top:20px" onclick="findLocation()">FIND LOCATION</button>
+   <p class="notice" id="locationStatus">Koordinatları daxil edin. İnternet bağlantısı tələb olunur.</p>
+   <button class="pill" onclick="useBaku()">BAKI NÜMUNƏSİ</button>
+  </div>
+
+  <div class="card">
+   <div class="small">LOCATION INFORMATION</div>
+   <div class="big" id="placeName">No location</div>
+   <div class="result-row"><span>Country</span><span id="country">--</span></div>
+   <div class="result-row"><span>City</span><span id="city">--</span></div>
+   <div class="result-row"><span>Region</span><span id="region">--</span></div>
+   <div class="result-row"><span>District</span><span id="district">--</span></div>
+   <div class="result-row"><span>Address</span><span id="address">--</span></div>
+   <div class="result-row"><span>Latitude</span><span id="outLat">--</span></div>
+   <div class="result-row"><span>Longitude</span><span id="outLon">--</span></div>
+  </div>
  </div>
- <div class="radar" id="radarCircle"><div class="radar-sweep"></div></div>
- <div style="text-align:center">
-  <h3 id="radarTitle">People Radar</h3>
-  <p class="section-sub" id="radarText">Anonymous demonstration signals. No individual tracking.</p>
+
+ <div class="card" style="margin-top:18px">
+  <div class="small" style="margin-bottom:12px">MAP LOCATION</div>
+  <iframe id="locationMap" title="Location map"></iframe>
+  <p class="notice">Map data © OpenStreetMap contributors. Məkan məlumatları təxmini ola bilər.</p>
+  <button class="pill" id="openMap" style="display:none" onclick="openMap()">OPEN MAP</button>
  </div>
 </section>
 
 <section class="page" id="energy">
- <button class="back" onclick="showPage('home')">← BACK</button>
- <h2 class="section-title">Energy</h2>
- <p class="section-sub">Device status and system information.</p>
- <div class="cards">
-  <div class="info-card"><h3>Battery</h3><div class="big-number" id="battery">--%</div><p id="charging">Checking...</p></div>
-  <div class="info-card"><h3>Connection</h3><div class="big-number" id="connection">Online</div><p>Internet status</p></div>
-  <div class="info-card"><h3>Platform</h3><p id="platform"></p></div>
-  <div class="info-card"><h3>Display</h3><p id="display"></p></div>
+ <h1 class="heading">Energy</h1>
+ <div class="sub">DEVICE STATUS</div>
+ <div class="grid">
+  <div class="card"><div class="small">BATTERY LEVEL</div><div class="big" id="battery">Unavailable</div></div>
+  <div class="card"><div class="small">NETWORK</div><div class="big" id="network">Checking</div></div>
+  <div class="card"><div class="small">PLATFORM</div><div class="big" id="platform">Browser</div></div>
+  <div class="card"><div class="small">DISPLAY</div><div class="big" id="display">--</div></div>
  </div>
 </section>
 
-<section class="page" id="music">
- <button class="back" onclick="showPage('home')">← BACK</button>
- <h2 class="section-title">Music Center</h2>
- <p class="section-sub">Play audio files from your device.</p>
- <div class="info-card" style="max-width:500px">
-  <div style="font-size:42px;margin-bottom:15px">♫</div>
-  <h3 id="songName">No track selected</h3>
-  <label class="action" style="display:inline-block;margin:12px 0">SELECT AUDIO<input type="file" id="audioFile" accept="audio/*"></label>
-  <audio id="audio" controls></audio>
+<section class="page" id="spotify">
+ <h1 class="heading">Spotify</h1>
+ <div class="sub">MUSIC EXPERIENCE</div>
+ <div class="card">
+  <div class="small">SPOTIFY LINK</div>
+  <p style="font-size:12px;color:#aaa">Spotify mahnı, albom və ya playlist linkini daxil et.</p>
+  <input class="field" id="spotifyUrl" placeholder="https://open.spotify.com/playlist/...">
+  <button class="action" style="margin-top:14px" onclick="loadSpotify()">OPEN MUSIC</button>
+  <p class="notice">Spotify hesabına daxil olmaq və bəzi musiqiləri səsləndirmək üçün Premium tələb oluna bilər.</p>
  </div>
+ <div class="card" style="margin-top:16px">
+  <iframe class="spotify-frame" id="spotifyFrame" title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+ </div>
+ <p class="notice">Spotify xidməti Spotify tərəfindən təqdim edilir. Reklamlar və giriş şərtləri Spotify-dan asılıdır.</p>
 </section>
 
 <section class="page" id="ambient">
- <button class="back" onclick="showPage('home')">← BACK</button>
- <h2 class="section-title">Ambient Mode</h2>
- <p class="section-sub">Choose your atmosphere.</p>
- <div class="cards">
-  <button class="tile" onclick="ambient('#111214')">Midnight</button>
-  <button class="tile" onclick="ambient('#20252b')">Graphite</button>
-  <button class="tile" onclick="ambient('#18232a')">Ocean</button>
-  <button class="tile" onclick="ambient('#29221e')">Warm</button>
+ <h1 class="heading">Ambient</h1>
+ <div class="sub">BACKGROUND APPEARANCE</div>
+ <div class="grid">
+  <button class="card" onclick="setAmbient('#090a0c')">Midnight</button>
+  <button class="card" onclick="setAmbient('#111820')">Ocean</button>
+  <button class="card" onclick="setAmbient('#17130f')">Warm</button>
+  <button class="card" onclick="setAmbient('#101510')">Forest</button>
  </div>
 </section>
 
 <section class="page" id="settings">
- <button class="back" onclick="showPage('home')">← BACK</button>
- <h2 class="section-title">Settings</h2>
- <p class="section-sub">Customize your experience.</p>
- <div class="cards">
-  <div class="info-card"><h3>Display</h3><p>Full-screen experience.</p><button class="action" onclick="fullScreen()">FULL SCREEN</button></div>
-  <div class="info-card"><h3>Appearance</h3><select onchange="ambient(this.value)"><option value="#111214">Midnight</option><option value="#20252b">Graphite</option><option value="#18232a">Ocean</option><option value="#29221e">Warm</option></select></div>
-  <div class="info-card"><h3>About NOVA</h3><p>NOVA KIOSK<br>Version 1.1<br>Personal dashboard</p></div>
+ <h1 class="heading">Settings</h1>
+ <div class="sub">SYSTEM PREFERENCES</div>
+ <div class="card">
+  <p>Display mode</p>
+  <button class="pill" onclick="toggleFull()">Toggle fullscreen</button>
+  <p class="small">NOVA KIOSK · Version 2.0</p>
  </div>
 </section>
 
-</div>
-
-<aside class="side">
- <div class="side-card"><div class="side-label">LOCAL TIME</div><div class="side-value" id="sideClock">00:00</div><div class="muted" id="sideDate">Today</div></div>
- <div class="side-card"><div class="side-label">SYSTEM STATUS</div><div class="side-value" style="font-size:19px">Ready</div><div class="muted">NOVA operating normally</div></div>
- <div class="side-card"><div class="side-label">BATTERY</div><div class="side-value" id="sideBattery">--%</div><div class="muted" id="sideCharging">Device power</div></div>
-</aside>
 </main>
 
-<footer class="dock">
- <div class="dock-left">
-  <button class="selected" data-page="home" onclick="showPage('home')">⌂</button>
-  <button data-page="world" onclick="showPage('world')">◎</button>
-  <button data-page="radar" onclick="showPage('radar')">⌁</button>
-  <button data-page="energy" onclick="showPage('energy')">ϟ</button>
-  <button data-page="music" onclick="showPage('music')">♫</button>
-  <button data-page="ambient" onclick="showPage('ambient')">☼</button>
-  <button data-page="settings" onclick="showPage('settings')">⚙</button>
- </div>
- <div class="bottom-right"><span>NOVA KIOSK</span><span id="bottomNetwork">● ONLINE</span></div>
-</footer>
+<nav class="dock">
+ <button class="nav active" onclick="showPage('home',this)"><span class="ico">⌂</span>Home</button>
+ <button class="nav" onclick="showPage('world',this)"><span class="ico">◎</span>World</button>
+ <button class="nav" onclick="showPage('coordinates',this)"><span class="ico">⌖</span>Coordinates</button>
+ <button class="nav" onclick="showPage('energy',this)"><span class="ico">ϟ</span>Energy</button>
+ <button class="nav" onclick="showPage('spotify',this)"><span class="ico">♫</span>Spotify</button>
+ <button class="nav" onclick="showPage('ambient',this)"><span class="ico">◐</span>Ambient</button>
+ <button class="nav" onclick="showPage('settings',this)"><span class="ico">⚙</span>Settings</button>
+</nav>
+
 </div>
 
 <script>
-const pages=document.querySelectorAll('.page');
 let globeInstance=null;
-let globeLoading=false;
+let lastMapUrl='';
 
-function showPage(name){
- pages.forEach(p=>p.classList.remove('active'));
- document.getElementById(name).classList.add('active');
- document.querySelectorAll('.dock button').forEach(b=>{
-  b.classList.toggle('selected',b.dataset.page===name);
- });
- if(name==='world')setTimeout(initGlobe,200);
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ if(button)button.classList.add('active');
+ else{
+  document.querySelectorAll('.nav').forEach(n=>{
+   if(n.getAttribute('onclick')?.includes("'"+id+"'"))n.classList.add('active');
+  });
+ }
+ if(id==='world')setTimeout(initGlobe,150);
+ if(id==='energy')updateEnergy();
 }
-
-function updateClock(){
- const n=new Date();
- const t=n.toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
- const d=n.toLocaleDateString('az-AZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- document.getElementById('clock').textContent=t;
- document.getElementById('sideClock').textContent=t;
- document.getElementById('date').textContent=d;
- document.getElementById('sideDate').textContent=d;
-}
-updateClock();setInterval(updateClock,1000);
-
-function updateNetwork(){
- const on=navigator.onLine;
- document.getElementById('connection').textContent=on?'Online':'Offline';
- document.getElementById('bottomNetwork').textContent=on?'● ONLINE':'● OFFLINE';
- document.getElementById('network').textContent=on?'SYSTEM ONLINE':'NO CONNECTION';
-}
-window.addEventListener('online',updateNetwork);
-window.addEventListener('offline',updateNetwork);
-updateNetwork();
-
-async function loadBattery(){
- if(!navigator.getBattery)return;
- try{
-  const b=await navigator.getBattery();
-  function update(){
-   const v=Math.round(b.level*100)+'%';
-   document.getElementById('battery').textContent=v;
-   document.getElementById('batteryTop').textContent=v;
-   document.getElementById('sideBattery').textContent=v;
-   const s=b.charging?'Charging':'Not charging';
-   document.getElementById('charging').textContent=s;
-   document.getElementById('sideCharging').textContent=s;
-  }
-  update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update);
- }catch(e){}
-}
-loadBattery();
-
-document.getElementById('platform').textContent=navigator.platform||'Browser device';
-document.getElementById('display').textContent=screen.width+' × '+screen.height+' pixels';
 
 function initGlobe(){
- if(globeInstance||globeLoading)return;
- const el=document.getElementById('globeViz');
- if(!el||typeof Globe==='undefined'){
-  document.getElementById('globeStatus').textContent='3D LIBRARY NOT AVAILABLE';
+ const el=document.getElementById('globe');
+ if(!el||globeInstance)return;
+ if(typeof Globe==='undefined'){
+  el.innerHTML='<p style="padding:20px">3D globe could not load. Check internet.</p>';
   return;
  }
- globeLoading=true;
+ globeInstance=Globe()(el)
+ .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg')
+ .backgroundColor('#090a0c')
+ .showAtmosphere(true)
+ .atmosphereColor('#4979a8')
+ .atmosphereAltitude(0.18)
+ .pointOfView({lat:20,lng:10,altitude:2.2});
+
+ fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
+ .then(r=>r.json())
+ .then(data=>{
+  if(globeInstance){
+   globeInstance.polygonsData(data.features)
+   .polygonCapColor(()=>'rgba(90,120,145,0.12)')
+   .polygonSideColor(()=>'rgba(80,110,130,0.12)')
+   .polygonStrokeColor(()=>'#536a7b')
+   .polygonAltitude(0.006);
+  }
+ }).catch(()=>{});
+
+ globeInstance.controls().autoRotate=true;
+ globeInstance.controls().autoRotateSpeed=0.45;
+}
+
+async function findLocation(){
+ const latText=document.getElementById('lat').value.trim().replace(',','.');
+ const lonText=document.getElementById('lon').value.trim().replace(',','.');
+ const lat=Number(latText);
+ const lon=Number(lonText);
+ const status=document.getElementById('locationStatus');
+
+ if(!latText||!lonText||!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){
+  status.textContent='Düzgün koordinatlar daxil edin. Enlik -90 ilə 90, uzunluq -180 ilə 180 arasında olmalıdır.';
+  return;
+ }
+
+ status.textContent='Məkan axtarılır...';
+
  try{
-  globeInstance=Globe()(el)
-   .width(el.clientWidth)
-   .height(el.clientHeight)
-   .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg')
-   .backgroundColor('#080b10')
-   .showAtmosphere(true)
-   .atmosphereColor('#6688aa')
-   .atmosphereAltitude(.16);
+  const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=18&addressdetails=1';
+  const response=await fetch(url,{headers:{'Accept-Language':'az,en'}});
+  if(!response.ok)throw new Error('Request failed');
+  const data=await response.json();
+  const a=data.address||{};
 
-  globeInstance.controls().autoRotate=true;
-  globeInstance.controls().autoRotateSpeed=.35;
-  globeInstance.pointOfView({lat:20,lng:10,altitude:2.4},1000);
+  const country=a.country||'Tapılmadı';
+  const city=a.city||a.town||a.village||a.municipality||a.hamlet||'Tapılmadı';
+  const region=a.state||a.region||a.province||a.county||'Tapılmadı';
+  const district=a.suburb||a.city_district||a.district||a.quarter||'Tapılmadı';
+  const name=data.name||a.amenity||a.building||a.road||city;
 
-  fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
-   .then(r=>{if(!r.ok)throw Error();return r.json()})
-   .then(data=>{
-    globeInstance.polygonsData(data.features)
-     .polygonCapColor(()=> 'rgba(70,100,130,0.12)')
-     .polygonSideColor(()=> 'rgba(0,0,0,0)')
-     .polygonStrokeColor(()=> '#8295a8')
-     .polygonAltitude(.003)
-     .polygonLabel(d=>d.properties.ADMIN||'Country');
-    document.getElementById('globeStatus').textContent='3D EARTH • DRAG TO ROTATE • PINCH TO ZOOM';
-   })
-   .catch(()=>{
-    document.getElementById('globeStatus').textContent='3D EARTH • COUNTRY DATA UNAVAILABLE';
-   });
+  document.getElementById('placeName').textContent=name||'Unknown place';
+  document.getElementById('country').textContent=country;
+  document.getElementById('city').textContent=city;
+  document.getElementById('region').textContent=region;
+  document.getElementById('district').textContent=district;
+  document.getElementById('address').textContent=data.display_name||'Tapılmadı';
+  document.getElementById('outLat').textContent=lat.toFixed(6);
+  document.getElementById('outLon').textContent=lon.toFixed(6);
 
-  window.addEventListener('resize',()=>{
-   if(globeInstance&&el.clientWidth&&el.clientHeight){
-    globeInstance.width(el.clientWidth).height(el.clientHeight);
-   }
-  });
-  globeLoading=false;
+  const delta=0.01;
+  const bbox=[lon-delta,lat-delta,lon+delta,lat+delta].join('%2C');
+  const mapUrl='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+lat+'%2C'+lon;
+  document.getElementById('locationMap').src=mapUrl;
+  lastMapUrl='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=17/'+lat+'/'+lon;
+  document.getElementById('openMap').style.display='inline-block';
+  status.textContent='Məkan tapıldı.';
  }catch(e){
-  globeLoading=false;
-  document.getElementById('globeStatus').textContent='COULD NOT LOAD 3D EARTH';
+  status.textContent='Məkan tapılmadı. İnterneti yoxlayın və bir az sonra yenidən cəhd edin.';
  }
 }
 
-function radarMode(mode){
- const circle=document.getElementById('radarCircle');
- circle.querySelectorAll('.radar-dot').forEach(d=>d.remove());
- document.getElementById('radarTitle').textContent=mode==='people'?'People Radar':'Aircraft Radar';
- document.getElementById('radarText').textContent=mode==='people'
- ?'Anonymous demonstration signals only. No individual tracking.'
- :'Demonstration signals only. Live aircraft data is not connected yet.';
- for(let i=0;i<9;i++){
-  const dot=document.createElement('div');
-  dot.className='radar-dot';
-  dot.style.left=(15+Math.random()*70)+'%';
-  dot.style.top=(15+Math.random()*70)+'%';
-  circle.appendChild(dot);
+function useBaku(){
+ document.getElementById('lat').value='40.4093';
+ document.getElementById('lon').value='49.8671';
+ findLocation();
+}
+
+function openMap(){
+ if(lastMapUrl)window.open(lastMapUrl,'_blank');
+}
+
+function loadSpotify(){
+ const input=document.getElementById('spotifyUrl').value.trim();
+ const frame=document.getElementById('spotifyFrame');
+ try{
+  const url=new URL(input);
+  if(url.hostname!=='open.spotify.com'&&!url.hostname.endsWith('.spotify.com')){
+   alert('Spotify linki daxil edin.');
+   return;
+  }
+  const parts=url.pathname.split('/').filter(Boolean);
+  const types=['track','album','playlist','episode','show','artist'];
+  const index=parts.findIndex(p=>types.includes(p));
+  if(index<0||!parts[index+1]){
+   alert('Düzgün mahnı, albom və ya playlist linki daxil edin.');
+   return;
+  }
+  const type=parts[index];
+  const id=parts[index+1].split('?')[0];
+  frame.src='https://open.spotify.com/embed/'+type+'/'+encodeURIComponent(id)+'?theme=0';
+ }catch(e){
+  alert('Düzgün Spotify linki daxil edin.');
  }
 }
-radarMode('people');
 
-function ambient(color){document.documentElement.style.setProperty('--bg',color)}
-function fullScreen(){
+async function updateEnergy(){
+ const battery=document.getElementById('battery');
+ const homeBattery=document.getElementById('homeBattery');
+ if(navigator.getBattery){
+  try{
+   const b=await navigator.getBattery();
+   const value=Math.round(b.level*100)+'%';
+   battery.textContent=value;
+   homeBattery.textContent=value;
+  }catch(e){
+   battery.textContent='Unavailable';
+   homeBattery.textContent='--';
+  }
+ }else{
+  battery.textContent='Unavailable';
+  homeBattery.textContent='--';
+ }
+ document.getElementById('network').textContent=navigator.onLine?'Online':'Offline';
+ document.getElementById('platform').textContent=navigator.platform||'Browser';
+ document.getElementById('display').textContent=innerWidth+' × '+innerHeight;
+}
+
+function setAmbient(color){
+ document.documentElement.style.setProperty('--bg',color);
+ document.body.style.background=color;
+}
+
+function toggleFull(){
  if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
  else document.exitFullscreen?.();
 }
 
-const audio=document.getElementById('audio');
-document.getElementById('audioFile').addEventListener('change',e=>{
- const file=e.target.files[0];
- if(!file)return;
- audio.src=URL.createObjectURL(file);
- document.getElementById('songName').textContent=file.name;
- audio.play().catch(()=>{});
-});
+function updateClock(){
+ document.getElementById('clock').textContent=
+ new Date().toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})+' · SYSTEM ONLINE';
+}
+
+updateClock();
+setInterval(updateClock,1000);
+updateEnergy();
+window.addEventListener('online',updateEnergy);
+window.addEventListener('offline',updateEnergy);
 </script>
 </body>
 </html>
