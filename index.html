@@ -7,793 +7,364 @@
 <meta name="theme-color" content="#111214">
 <title>NOVA KIOSK</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
-:root {
-  --bg:#111214;
-  --panel:#1b1c1f;
-  --panel2:#242529;
-  --text:#f5f5f5;
-  --muted:#929398;
-  --accent:#e82127;
-  --line:rgba(255,255,255,.09);
+:root{
+--bg:#111214;--panel:#1b1c1f;--panel2:#25262a;
+--text:#f5f5f5;--muted:#929398;--red:#e82127;
+--line:rgba(255,255,255,.09)
 }
-
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-  height:100dvh;
-  overflow:hidden;
-  user-select:none;
-}
-
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
-
-#app{
-  height:100dvh;
-  display:flex;
-  flex-direction:column;
-  padding:22px 28px 0;
-  gap:15px;
-}
-
-.topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  min-height:45px;
-}
-
-.logo{
-  font-size:19px;
-  font-weight:700;
-  letter-spacing:5px;
-}
-
-.logo span{color:var(--accent)}
-
-.top-right{
-  display:flex;
-  align-items:center;
-  gap:22px;
-  color:var(--muted);
-  font-size:13px;
-}
-
-.clock{
-  color:white;
-  font-size:21px;
-  font-weight:400;
-  letter-spacing:1px;
-}
-
-.main{
-  flex:1;
-  min-height:0;
-  display:flex;
-  gap:16px;
-}
-
-.workspace{
-  flex:1;
-  min-width:0;
-  position:relative;
-  overflow:hidden;
-  border-radius:15px;
-  background:#18191c;
-  border:1px solid var(--line);
-}
-
-.page{
-  display:none;
-  height:100%;
-  width:100%;
-  overflow:auto;
-  padding:27px;
-}
-
+#app{height:100dvh;display:flex;flex-direction:column;padding:18px 24px 0;gap:13px}
+.topbar{height:42px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:19px;font-weight:700;letter-spacing:5px}
+.logo span{color:var(--red)}
+.topright{display:flex;align-items:center;gap:22px;color:var(--muted);font-size:12px}
+.clock{font-size:21px;color:white;font-weight:400}
+.main{flex:1;min-height:0;display:flex;gap:14px}
+.workspace{flex:1;min-width:0;overflow:hidden;border-radius:14px;background:#18191c;border:1px solid var(--line)}
+.page{display:none;height:100%;width:100%;overflow:auto;padding:24px}
 .page.active{display:block}
-
-.home-layout{
-  height:100%;
-  display:grid;
-  grid-template-columns:1.5fr 1fr;
-  gap:16px;
-}
-
-.welcome{
-  background:linear-gradient(145deg,#252629,#18191c 75%);
-  border-radius:13px;
-  padding:30px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  min-height:0;
-}
-
-.welcome-label{
-  color:#aaa;
-  font-size:12px;
-  letter-spacing:3px;
-  text-transform:uppercase;
-}
-
-.welcome h1{
-  font-size:clamp(30px,5vw,65px);
-  font-weight:300;
-  letter-spacing:-3px;
-  line-height:1.08;
-  margin:15px 0;
-}
-
-.welcome h1 span{color:#aaa}
-
-.welcome-bottom{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-}
-
-.date{
-  color:#aaa;
-  font-size:13px;
-}
-
-.status{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font-size:11px;
-  color:#aaa;
-}
-
-.dot{
-  height:7px;width:7px;
-  border-radius:50%;
-  background:#58bd80;
-}
-
-.home-right{
-  display:grid;
-  grid-template-rows:1fr 1fr;
-  gap:16px;
-  min-height:0;
-}
-
-.tile{
-  border:1px solid var(--line);
-  background:var(--panel);
-  border-radius:13px;
-  padding:22px;
-  text-align:left;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  transition:.2s;
-}
-
-.tile:hover{
-  background:#292a2e;
-  border-color:#55565b;
-}
-
-.tile-icon{
-  font-size:25px;
-  color:#ddd;
-}
-
-.tile-title{
-  font-size:20px;
-  font-weight:500;
-}
-
-.tile-desc{
-  color:var(--muted);
-  font-size:12px;
-  margin-top:7px;
-}
-
-.side{
-  width:230px;
-  flex-shrink:0;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-
-.side-card{
-  flex:1;
-  border:1px solid var(--line);
-  background:var(--panel);
-  border-radius:13px;
-  padding:20px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-}
-
-.side-label{
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:1.5px;
-  text-transform:uppercase;
-}
-
-.side-value{
-  font-size:28px;
-  font-weight:300;
-}
-
-.side-small{
-  color:var(--muted);
-  font-size:12px;
-}
-
-.section-title{
-  font-size:30px;
-  font-weight:400;
-  letter-spacing:-1px;
-  margin:0 0 8px;
-}
-
-.section-sub{
-  color:var(--muted);
-  font-size:13px;
-  margin-bottom:25px;
-}
-
-.back{
-  border:0;
-  background:transparent;
-  color:#aaa;
-  padding:8px 0;
-  margin-bottom:15px;
-  font-size:13px;
-}
-
+.home-layout{height:100%;display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.welcome{background:linear-gradient(145deg,#292a2e,#18191c 75%);border-radius:12px;padding:30px;display:flex;flex-direction:column;justify-content:space-between}
+.eyebrow{font-size:11px;color:#aaa;letter-spacing:3px}
+.welcome h1{font-size:clamp(32px,5vw,65px);font-weight:300;letter-spacing:-3px;line-height:1.08;margin:15px 0}
+.welcome h1 span{color:#999}
+.welcome-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.status{display:flex;gap:7px;align-items:center;color:#aaa;font-size:10px}
+.dot{width:7px;height:7px;background:#58bd80;border-radius:50%}
+.home-right{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+.tile{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.tile:hover{background:#2a2b30;border-color:#555}
+.tile-icon{font-size:25px;color:#ddd}
+.tile-title{font-size:17px;font-weight:500}
+.tile-desc{font-size:11px;color:var(--muted);margin-top:6px}
+.side{width:205px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.side-card{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.side-label{color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.side-value{font-size:27px;font-weight:300}
+.section-title{font-size:29px;font-weight:400;letter-spacing:-1px;margin:0 0 7px}
+.section-sub{font-size:12px;color:var(--muted);margin:0 0 22px}
+.back{border:0;background:transparent;color:#aaa;padding:5px 0 13px;font-size:12px}
 .back:hover{color:white}
-
-.cards{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-}
-
-.info-card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:22px;
-  min-height:130px;
-}
-
-.info-card h3{
-  font-size:15px;
-  font-weight:500;
-  margin:0 0 12px;
-}
-
-.info-card p{
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.6;
-}
-
-.big-number{
-  font-size:42px;
-  font-weight:300;
-  margin:10px 0;
-}
-
-.action{
-  background:#eee;
-  color:#111;
-  border:0;
-  border-radius:7px;
-  padding:11px 18px;
-  font-size:12px;
-  font-weight:600;
-}
-
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.info-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-height:120px}
+.info-card h3{font-size:14px;font-weight:500;margin:0 0 12px}
+.info-card p{font-size:12px;color:var(--muted);line-height:1.6}
+.big-number{font-size:40px;font-weight:300;margin:8px 0}
+.action{background:#eee;color:#111;border:0;border-radius:7px;padding:11px 17px;font-size:11px;font-weight:600}
 .action:hover{background:white}
-
-.secondary{
-  background:#303135;
-  color:white;
-}
-
-.secondary:hover{background:#414247}
-
-#globe{
-  min-height:300px;
-  height:55%;
-  border-radius:12px;
-  background:radial-gradient(circle at center,#27313a,#151619 65%);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  color:#aaa;
-  text-align:center;
-}
-
-.globe-symbol{
-  font-size:90px;
-  opacity:.8;
-}
-
-.radar{
-  width:min(65vw,360px);
-  aspect-ratio:1;
-  margin:10px auto;
-  border-radius:50%;
-  border:1px solid #555;
-  position:relative;
-  overflow:hidden;
-  background:
-    linear-gradient(90deg,transparent 49.8%,#555 50%,transparent 50.2%),
-    linear-gradient(transparent 49.8%,#555 50%,transparent 50.2%),
-    repeating-radial-gradient(circle,transparent 0 24%,#444 24.4% 24.8%,transparent 25.2%);
-}
-
-.radar-sweep{
-  position:absolute;
-  inset:0;
-  border-radius:50%;
-  background:conic-gradient(from 0deg,transparent 0deg,rgba(80,170,130,.02) 260deg,rgba(80,170,130,.5) 360deg);
-  animation:spin 4s linear infinite;
-}
-
+.secondary{background:#303135;color:white}
+#globe{height:calc(100% - 85px);min-height:300px;width:100%;position:relative;overflow:hidden;border-radius:12px;background:#080b10}
+#globeViz{height:100%;width:100%}
+#globeStatus{position:absolute;bottom:14px;left:15px;color:#aaa;font-size:10px;letter-spacing:1px;pointer-events:none}
+.radar{width:min(65vw,350px);aspect-ratio:1;margin:15px auto;border-radius:50%;border:1px solid #555;position:relative;overflow:hidden;background:linear-gradient(90deg,transparent 49.8%,#555 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#555 50%,transparent 50.2%),repeating-radial-gradient(circle,transparent 0 24%,#444 24.4% 24.8%,transparent 25.2%)}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(80,170,130,.02) 260deg,rgba(80,170,130,.5) 360deg);animation:spin 4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-
-.radar-dot{
-  width:7px;height:7px;
-  position:absolute;
-  border-radius:50%;
-  background:#75d9a3;
-  box-shadow:0 0 10px #75d9a3;
-}
-
-.bottom{
-  min-height:66px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-top:1px solid var(--line);
-  padding:0 5px;
-  gap:10px;
-}
-
-.dock{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  height:100%;
-}
-
-.dock button{
-  background:transparent;
-  border:0;
-  color:#85868b;
-  height:48px;
-  min-width:49px;
-  padding:0 13px;
-  border-radius:9px;
-  font-size:12px;
-  transition:.2s;
-}
-
-.dock button:hover,.dock button.selected{
-  background:#292a2e;
-  color:white;
-}
-
-.dock button.selected{box-shadow:inset 0 -2px var(--accent)}
-
-.bottom-right{
-  color:#aaa;
-  font-size:11px;
-  display:flex;
-  align-items:center;
-  gap:15px;
-}
-
+.radar-dot{width:7px;height:7px;position:absolute;border-radius:50%;background:#75d9a3;box-shadow:0 0 10px #75d9a3}
+.dock{height:64px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:0 4px}
+.dock-left{display:flex;gap:7px}
+.dock button{background:transparent;border:0;color:#85868b;height:46px;min-width:46px;padding:0 12px;border-radius:8px;font-size:17px}
+.dock button:hover,.dock button.selected{background:#292a2e;color:white}
+.dock button.selected{box-shadow:inset 0 -2px var(--red)}
+.bottom-right{font-size:10px;color:#999;display:flex;gap:13px}
 input[type=file]{display:none}
-
-input[type=range]{width:100%;accent-color:#eee}
-
-select{
-  background:#292a2e;
-  color:white;
-  border:1px solid var(--line);
-  padding:10px;
-  border-radius:7px;
-}
-
+audio{width:100%;margin-top:10px}
+select{background:#292a2e;color:white;border:1px solid var(--line);padding:10px;border-radius:7px}
 @media(max-width:800px){
-  #app{padding:12px 12px 0;gap:10px}
-  .side{display:none}
-  .home-layout{grid-template-columns:1fr}
-  .welcome{min-height:220px}
-  .home-right{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
-  .tile{padding:15px}
-  .tile-title{font-size:15px}
-  .page{padding:18px}
-  .bottom{min-height:60px}
-  .dock{gap:1px}
-  .dock button{min-width:38px;padding:0 7px;font-size:10px}
-  .bottom-right{display:none}
-  .top-right{gap:10px}
+#app{padding:10px 10px 0;gap:9px}
+.side{display:none}
+.home-layout{grid-template-columns:1fr}
+.welcome{min-height:190px;padding:20px}
+.home-right{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.tile{padding:13px}
+.tile-title{font-size:14px}
+.page{padding:15px}
+.dock{height:56px}
+.dock-left{gap:1px}
+.dock button{min-width:35px;padding:0 7px;font-size:14px}
+.bottom-right{display:none}
+.topright{gap:10px}
 }
-
 @media(max-height:520px){
-  #app{padding-top:8px;gap:8px}
-  .topbar{min-height:30px}
-  .bottom{min-height:50px}
-  .welcome{padding:20px}
-  .page{padding:15px}
+#app{padding-top:6px;gap:6px}
+.topbar{height:30px}
+.dock{height:45px}
+.page{padding:12px}
+.welcome{padding:18px}
 }
 </style>
 </head>
 
 <body>
 <div id="app">
-
 <header class="topbar">
-  <div class="logo">NOVA<span>.</span></div>
-  <div class="top-right">
-    <span id="weather">SYSTEM ONLINE</span>
-    <span class="clock" id="clock">00:00</span>
-    <span id="batteryTop">--%</span>
-  </div>
+ <div class="logo">NOVA<span>.</span></div>
+ <div class="topright">
+  <span id="network">SYSTEM ONLINE</span>
+  <span class="clock" id="clock">00:00</span>
+  <span id="batteryTop">--%</span>
+ </div>
 </header>
 
 <main class="main">
-
 <div class="workspace">
 
-<!-- HOME -->
 <section class="page active" id="home">
-  <div class="home-layout">
-    <div class="welcome">
-      <div>
-        <div class="welcome-label">NOVA KIOSK</div>
-        <h1>Everything.<br><span>In one place.</span></h1>
-      </div>
-      <div class="welcome-bottom">
-        <div class="date" id="date">Loading...</div>
-        <div class="status"><span class="dot"></span> SYSTEM READY</div>
-      </div>
-    </div>
-
-    <div class="home-right">
-      <button class="tile" onclick="showPage('world')">
-        <div class="tile-icon">◎</div>
-        <div>
-          <div class="tile-title">3D World</div>
-          <div class="tile-desc">Explore the world</div>
-        </div>
-      </button>
-
-      <button class="tile" onclick="showPage('radar')">
-        <div class="tile-icon">⌁</div>
-        <div>
-          <div class="tile-title">Radar</div>
-          <div class="tile-desc">Explore radar modes</div>
-        </div>
-      </button>
-
-      <button class="tile" onclick="showPage('energy')">
-        <div class="tile-icon">ϟ</div>
-        <div>
-          <div class="tile-title">Energy</div>
-          <div class="tile-desc">Device information</div>
-        </div>
-      </button>
-
-      <button class="tile" onclick="showPage('music')">
-        <div class="tile-icon">♫</div>
-        <div>
-          <div class="tile-title">Music</div>
-          <div class="tile-desc">Your personal audio</div>
-        </div>
-      </button>
-    </div>
+ <div class="home-layout">
+  <div class="welcome">
+   <div>
+    <div class="eyebrow">NOVA KIOSK</div>
+    <h1>Everything.<br><span>In one place.</span></h1>
+   </div>
+   <div class="welcome-bottom">
+    <div class="muted" id="date"></div>
+    <div class="status"><span class="dot"></span> SYSTEM READY</div>
+   </div>
   </div>
+  <div class="home-right">
+   <button class="tile" onclick="showPage('world')"><span class="tile-icon">◎</span><span><div class="tile-title">3D World</div><div class="tile-desc">Explore the planet</div></span></button>
+   <button class="tile" onclick="showPage('radar')"><span class="tile-icon">⌁</span><span><div class="tile-title">Radar</div><div class="tile-desc">Radar systems</div></span></button>
+   <button class="tile" onclick="showPage('energy')"><span class="tile-icon">ϟ</span><span><div class="tile-title">Energy</div><div class="tile-desc">Device information</div></span></button>
+   <button class="tile" onclick="showPage('music')"><span class="tile-icon">♫</span><span><div class="tile-title">Music</div><div class="tile-desc">Personal audio</div></span></button>
+  </div>
+ </div>
 </section>
 
-<!-- WORLD -->
 <section class="page" id="world">
-  <button class="back" onclick="showPage('home')">← BACK</button>
-  <h2 class="section-title">3D World</h2>
-  <p class="section-sub">Explore the planet.</p>
-  <div id="globe">
-    <div class="globe-symbol">🌐</div>
-    <h3>World Explorer</h3>
-    <p>Interactive 3D globe will be connected in the next update.</p>
-  </div>
+ <button class="back" onclick="showPage('home')">← BACK</button>
+ <h2 class="section-title">World Explorer</h2>
+ <p class="section-sub">Interactive 3D Earth • Drag to rotate • Pinch to zoom</p>
+ <div id="globe"><div id="globeViz"></div><div id="globeStatus">LOADING 3D EARTH...</div></div>
 </section>
 
-<!-- RADAR -->
 <section class="page" id="radar">
-  <button class="back" onclick="showPage('home')">← BACK</button>
-  <h2 class="section-title">Radar</h2>
-  <p class="section-sub">Select a radar mode.</p>
-
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="action" onclick="radarMode('people')">People</button>
-    <button class="action secondary" onclick="radarMode('aircraft')">Aircraft</button>
-  </div>
-
-  <div class="radar" id="radarCircle">
-    <div class="radar-sweep"></div>
-  </div>
-
-  <div style="text-align:center">
-    <h3 id="radarTitle">People Radar</h3>
-    <p class="section-sub" id="radarText">Anonymous demonstration signals. No individual tracking.</p>
-  </div>
+ <button class="back" onclick="showPage('home')">← BACK</button>
+ <h2 class="section-title">Radar</h2>
+ <p class="section-sub">Choose a radar mode.</p>
+ <div style="display:flex;gap:9px;flex-wrap:wrap">
+  <button class="action" onclick="radarMode('people')">People</button>
+  <button class="action secondary" onclick="radarMode('aircraft')">Aircraft</button>
+ </div>
+ <div class="radar" id="radarCircle"><div class="radar-sweep"></div></div>
+ <div style="text-align:center">
+  <h3 id="radarTitle">People Radar</h3>
+  <p class="section-sub" id="radarText">Anonymous demonstration signals. No individual tracking.</p>
+ </div>
 </section>
 
-<!-- ENERGY -->
 <section class="page" id="energy">
-  <button class="back" onclick="showPage('home')">← BACK</button>
-  <h2 class="section-title">Energy</h2>
-  <p class="section-sub">Device status and system information.</p>
-
-  <div class="cards">
-    <div class="info-card">
-      <h3>Battery level</h3>
-      <div class="big-number" id="battery">--%</div>
-      <p id="charging">Checking battery...</p>
-    </div>
-    <div class="info-card">
-      <h3>Connection</h3>
-      <div class="big-number" id="connection">Online</div>
-      <p>Internet connection status</p>
-    </div>
-    <div class="info-card">
-      <h3>Platform</h3>
-      <p id="platform">Browser device</p>
-    </div>
-    <div class="info-card">
-      <h3>Display</h3>
-      <p id="display">Checking screen...</p>
-    </div>
-  </div>
+ <button class="back" onclick="showPage('home')">← BACK</button>
+ <h2 class="section-title">Energy</h2>
+ <p class="section-sub">Device status and system information.</p>
+ <div class="cards">
+  <div class="info-card"><h3>Battery</h3><div class="big-number" id="battery">--%</div><p id="charging">Checking...</p></div>
+  <div class="info-card"><h3>Connection</h3><div class="big-number" id="connection">Online</div><p>Internet status</p></div>
+  <div class="info-card"><h3>Platform</h3><p id="platform"></p></div>
+  <div class="info-card"><h3>Display</h3><p id="display"></p></div>
+ </div>
 </section>
 
-<!-- MUSIC -->
 <section class="page" id="music">
-  <button class="back" onclick="showPage('home')">← BACK</button>
-  <h2 class="section-title">Music Center</h2>
-  <p class="section-sub">Play audio files from your device.</p>
-
-  <div class="info-card" style="max-width:500px;margin-top:20px">
-    <div style="font-size:45px;margin-bottom:20px">♫</div>
-    <h3 id="songName">No track selected</h3>
-    <p>Choose an audio file to start playing.</p>
-    <label class="action" style="display:inline-block;margin:15px 0">
-      SELECT AUDIO
-      <input type="file" id="audioFile" accept="audio/*">
-    </label>
-    <audio id="audio" controls style="width:100%;margin-top:10px"></audio>
-  </div>
+ <button class="back" onclick="showPage('home')">← BACK</button>
+ <h2 class="section-title">Music Center</h2>
+ <p class="section-sub">Play audio files from your device.</p>
+ <div class="info-card" style="max-width:500px">
+  <div style="font-size:42px;margin-bottom:15px">♫</div>
+  <h3 id="songName">No track selected</h3>
+  <label class="action" style="display:inline-block;margin:12px 0">SELECT AUDIO<input type="file" id="audioFile" accept="audio/*"></label>
+  <audio id="audio" controls></audio>
+ </div>
 </section>
 
-<!-- AMBIENT -->
 <section class="page" id="ambient">
-  <button class="back" onclick="showPage('home')">← BACK</button>
-  <h2 class="section-title">Ambient Mode</h2>
-  <p class="section-sub">Change the atmosphere of your screen.</p>
-
-  <div class="cards">
-    <button class="tile" onclick="ambient('#111214')">
-      <div class="tile-icon">◼</div>
-      <div class="tile-title">Midnight</div>
-    </button>
-    <button class="tile" onclick="ambient('#20252b')">
-      <div class="tile-icon">◼</div>
-      <div class="tile-title">Graphite</div>
-    </button>
-    <button class="tile" onclick="ambient('#18232a')">
-      <div class="tile-icon">◼</div>
-      <div class="tile-title">Ocean</div>
-    </button>
-    <button class="tile" onclick="ambient('#29221e')">
-      <div class="tile-icon">◼</div>
-      <div class="tile-title">Warm</div>
-    </button>
-  </div>
+ <button class="back" onclick="showPage('home')">← BACK</button>
+ <h2 class="section-title">Ambient Mode</h2>
+ <p class="section-sub">Choose your atmosphere.</p>
+ <div class="cards">
+  <button class="tile" onclick="ambient('#111214')">Midnight</button>
+  <button class="tile" onclick="ambient('#20252b')">Graphite</button>
+  <button class="tile" onclick="ambient('#18232a')">Ocean</button>
+  <button class="tile" onclick="ambient('#29221e')">Warm</button>
+ </div>
 </section>
 
-<!-- SETTINGS -->
 <section class="page" id="settings">
-  <button class="back" onclick="showPage('home')">← BACK</button>
-  <h2 class="section-title">Settings</h2>
-  <p class="section-sub">Customize your NOVA experience.</p>
-
-  <div class="cards">
-    <div class="info-card">
-      <h3>Display</h3>
-      <p>Use the full screen for a cleaner experience.</p>
-      <button class="action" onclick="fullScreen()">FULL SCREEN</button>
-    </div>
-    <div class="info-card">
-      <h3>Appearance</h3>
-      <p>Choose the interface background.</p>
-      <select onchange="ambient(this.value)">
-        <option value="#111214">Midnight</option>
-        <option value="#20252b">Graphite</option>
-        <option value="#18232a">Ocean</option>
-        <option value="#29221e">Warm</option>
-      </select>
-    </div>
-    <div class="info-card">
-      <h3>About</h3>
-      <p>NOVA KIOSK<br>Version 1.0<br>Personal dashboard</p>
-    </div>
-  </div>
+ <button class="back" onclick="showPage('home')">← BACK</button>
+ <h2 class="section-title">Settings</h2>
+ <p class="section-sub">Customize your experience.</p>
+ <div class="cards">
+  <div class="info-card"><h3>Display</h3><p>Full-screen experience.</p><button class="action" onclick="fullScreen()">FULL SCREEN</button></div>
+  <div class="info-card"><h3>Appearance</h3><select onchange="ambient(this.value)"><option value="#111214">Midnight</option><option value="#20252b">Graphite</option><option value="#18232a">Ocean</option><option value="#29221e">Warm</option></select></div>
+  <div class="info-card"><h3>About NOVA</h3><p>NOVA KIOSK<br>Version 1.1<br>Personal dashboard</p></div>
+ </div>
 </section>
 
 </div>
 
 <aside class="side">
-  <div class="side-card">
-    <div class="side-label">LOCAL TIME</div>
-    <div class="side-value" id="sideClock">00:00</div>
-    <div class="side-small" id="sideDate">Today</div>
-  </div>
-  <div class="side-card">
-    <div class="side-label">SYSTEM STATUS</div>
-    <div class="side-value" style="font-size:19px">Ready</div>
-    <div class="side-small">NOVA operating normally</div>
-  </div>
-  <div class="side-card">
-    <div class="side-label">BATTERY</div>
-    <div class="side-value" id="sideBattery">--%</div>
-    <div class="side-small" id="sideCharging">Device power</div>
-  </div>
+ <div class="side-card"><div class="side-label">LOCAL TIME</div><div class="side-value" id="sideClock">00:00</div><div class="muted" id="sideDate">Today</div></div>
+ <div class="side-card"><div class="side-label">SYSTEM STATUS</div><div class="side-value" style="font-size:19px">Ready</div><div class="muted">NOVA operating normally</div></div>
+ <div class="side-card"><div class="side-label">BATTERY</div><div class="side-value" id="sideBattery">--%</div><div class="muted" id="sideCharging">Device power</div></div>
 </aside>
-
 </main>
 
-<footer class="bottom">
-  <nav class="dock">
-    <button class="selected" data-page="home" onclick="showPage('home')">⌂</button>
-    <button data-page="world" onclick="showPage('world')">◎</button>
-    <button data-page="radar" onclick="showPage('radar')">⌁</button>
-    <button data-page="energy" onclick="showPage('energy')">ϟ</button>
-    <button data-page="music" onclick="showPage('music')">♫</button>
-    <button data-page="ambient" onclick="showPage('ambient')">☼</button>
-    <button data-page="settings" onclick="showPage('settings')">⚙</button>
-  </nav>
-  <div class="bottom-right">
-    <span>NOVA KIOSK</span>
-    <span id="bottomNetwork">● ONLINE</span>
-  </div>
+<footer class="dock">
+ <div class="dock-left">
+  <button class="selected" data-page="home" onclick="showPage('home')">⌂</button>
+  <button data-page="world" onclick="showPage('world')">◎</button>
+  <button data-page="radar" onclick="showPage('radar')">⌁</button>
+  <button data-page="energy" onclick="showPage('energy')">ϟ</button>
+  <button data-page="music" onclick="showPage('music')">♫</button>
+  <button data-page="ambient" onclick="showPage('ambient')">☼</button>
+  <button data-page="settings" onclick="showPage('settings')">⚙</button>
+ </div>
+ <div class="bottom-right"><span>NOVA KIOSK</span><span id="bottomNetwork">● ONLINE</span></div>
 </footer>
-
 </div>
 
 <script>
-const pages = document.querySelectorAll('.page');
+const pages=document.querySelectorAll('.page');
+let globeInstance=null;
+let globeLoading=false;
 
 function showPage(name){
-  pages.forEach(p=>p.classList.remove('active'));
-  document.getElementById(name).classList.add('active');
-
-  document.querySelectorAll('.dock button').forEach(b=>{
-    b.classList.toggle('selected',b.dataset.page===name);
-  });
+ pages.forEach(p=>p.classList.remove('active'));
+ document.getElementById(name).classList.add('active');
+ document.querySelectorAll('.dock button').forEach(b=>{
+  b.classList.toggle('selected',b.dataset.page===name);
+ });
+ if(name==='world')setTimeout(initGlobe,200);
 }
 
 function updateClock(){
-  const now=new Date();
-  const time=now.toLocaleTimeString('az-AZ',{
-    hour:'2-digit',minute:'2-digit'
-  });
-  const date=now.toLocaleDateString('az-AZ',{
-    weekday:'long',day:'numeric',month:'long',year:'numeric'
-  });
-
-  document.getElementById('clock').textContent=time;
-  document.getElementById('sideClock').textContent=time;
-  document.getElementById('date').textContent=date;
-  document.getElementById('sideDate').textContent=date;
+ const n=new Date();
+ const t=n.toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
+ const d=n.toLocaleDateString('az-AZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ document.getElementById('clock').textContent=t;
+ document.getElementById('sideClock').textContent=t;
+ document.getElementById('date').textContent=d;
+ document.getElementById('sideDate').textContent=d;
 }
-updateClock();
-setInterval(updateClock,1000);
+updateClock();setInterval(updateClock,1000);
 
 function updateNetwork(){
-  const online=navigator.onLine;
-  document.getElementById('connection').textContent=online?'Online':'Offline';
-  document.getElementById('bottomNetwork').textContent=online?'● ONLINE':'● OFFLINE';
-  document.getElementById('weather').textContent=online?'SYSTEM ONLINE':'NO CONNECTION';
+ const on=navigator.onLine;
+ document.getElementById('connection').textContent=on?'Online':'Offline';
+ document.getElementById('bottomNetwork').textContent=on?'● ONLINE':'● OFFLINE';
+ document.getElementById('network').textContent=on?'SYSTEM ONLINE':'NO CONNECTION';
 }
 window.addEventListener('online',updateNetwork);
 window.addEventListener('offline',updateNetwork);
 updateNetwork();
 
 async function loadBattery(){
-  if(!navigator.getBattery)return;
-  try{
-    const battery=await navigator.getBattery();
-    function update(){
-      const level=Math.round(battery.level*100)+'%';
-      document.getElementById('battery').textContent=level;
-      document.getElementById('batteryTop').textContent=level;
-      document.getElementById('sideBattery').textContent=level;
-
-      const state=battery.charging?'Charging':'Not charging';
-      document.getElementById('charging').textContent=state;
-      document.getElementById('sideCharging').textContent=state;
-    }
-    update();
-    battery.addEventListener('levelchange',update);
-    battery.addEventListener('chargingchange',update);
-  }catch(e){}
+ if(!navigator.getBattery)return;
+ try{
+  const b=await navigator.getBattery();
+  function update(){
+   const v=Math.round(b.level*100)+'%';
+   document.getElementById('battery').textContent=v;
+   document.getElementById('batteryTop').textContent=v;
+   document.getElementById('sideBattery').textContent=v;
+   const s=b.charging?'Charging':'Not charging';
+   document.getElementById('charging').textContent=s;
+   document.getElementById('sideCharging').textContent=s;
+  }
+  update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update);
+ }catch(e){}
 }
 loadBattery();
 
 document.getElementById('platform').textContent=navigator.platform||'Browser device';
-document.getElementById('display').textContent=
-  screen.width+' × '+screen.height+' pixels';
+document.getElementById('display').textContent=screen.width+' × '+screen.height+' pixels';
+
+function initGlobe(){
+ if(globeInstance||globeLoading)return;
+ const el=document.getElementById('globeViz');
+ if(!el||typeof Globe==='undefined'){
+  document.getElementById('globeStatus').textContent='3D LIBRARY NOT AVAILABLE';
+  return;
+ }
+ globeLoading=true;
+ try{
+  globeInstance=Globe()(el)
+   .width(el.clientWidth)
+   .height(el.clientHeight)
+   .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg')
+   .backgroundColor('#080b10')
+   .showAtmosphere(true)
+   .atmosphereColor('#6688aa')
+   .atmosphereAltitude(.16);
+
+  globeInstance.controls().autoRotate=true;
+  globeInstance.controls().autoRotateSpeed=.35;
+  globeInstance.pointOfView({lat:20,lng:10,altitude:2.4},1000);
+
+  fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
+   .then(r=>{if(!r.ok)throw Error();return r.json()})
+   .then(data=>{
+    globeInstance.polygonsData(data.features)
+     .polygonCapColor(()=> 'rgba(70,100,130,0.12)')
+     .polygonSideColor(()=> 'rgba(0,0,0,0)')
+     .polygonStrokeColor(()=> '#8295a8')
+     .polygonAltitude(.003)
+     .polygonLabel(d=>d.properties.ADMIN||'Country');
+    document.getElementById('globeStatus').textContent='3D EARTH • DRAG TO ROTATE • PINCH TO ZOOM';
+   })
+   .catch(()=>{
+    document.getElementById('globeStatus').textContent='3D EARTH • COUNTRY DATA UNAVAILABLE';
+   });
+
+  window.addEventListener('resize',()=>{
+   if(globeInstance&&el.clientWidth&&el.clientHeight){
+    globeInstance.width(el.clientWidth).height(el.clientHeight);
+   }
+  });
+  globeLoading=false;
+ }catch(e){
+  globeLoading=false;
+  document.getElementById('globeStatus').textContent='COULD NOT LOAD 3D EARTH';
+ }
+}
 
 function radarMode(mode){
-  const circle=document.getElementById('radarCircle');
-  circle.querySelectorAll('.radar-dot').forEach(d=>d.remove());
-
-  if(mode==='people'){
-    document.getElementById('radarTitle').textContent='People Radar';
-    document.getElementById('radarText').textContent=
-      'Anonymous demonstration signals only. No individual tracking.';
-  }else{
-    document.getElementById('radarTitle').textContent='Aircraft Radar';
-    document.getElementById('radarText').textContent=
-      'Demonstration radar. Live aircraft data will require a data connection.';
-  }
-
-  for(let i=0;i<9;i++){
-    const dot=document.createElement('div');
-    dot.className='radar-dot';
-    dot.style.left=(15+Math.random()*70)+'%';
-    dot.style.top=(15+Math.random()*70)+'%';
-    circle.appendChild(dot);
-  }
+ const circle=document.getElementById('radarCircle');
+ circle.querySelectorAll('.radar-dot').forEach(d=>d.remove());
+ document.getElementById('radarTitle').textContent=mode==='people'?'People Radar':'Aircraft Radar';
+ document.getElementById('radarText').textContent=mode==='people'
+ ?'Anonymous demonstration signals only. No individual tracking.'
+ :'Demonstration signals only. Live aircraft data is not connected yet.';
+ for(let i=0;i<9;i++){
+  const dot=document.createElement('div');
+  dot.className='radar-dot';
+  dot.style.left=(15+Math.random()*70)+'%';
+  dot.style.top=(15+Math.random()*70)+'%';
+  circle.appendChild(dot);
+ }
 }
-
 radarMode('people');
 
-function ambient(color){
-  document.documentElement.style.setProperty('--bg',color);
-}
-
+function ambient(color){document.documentElement.style.setProperty('--bg',color)}
 function fullScreen(){
-  if(!document.fullscreenElement){
-    document.documentElement.requestFullscreen?.();
-  }else{
-    document.exitFullscreen?.();
-  }
+ if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
+ else document.exitFullscreen?.();
 }
 
-const audioFile=document.getElementById('audioFile');
 const audio=document.getElementById('audio');
-
-audioFile.addEventListener('change',()=>{
-  const file=audioFile.files[0];
-  if(!file)return;
-  audio.src=URL.createObjectURL(file);
-  document.getElementById('songName').textContent=file.name;
-  audio.play().catch(()=>{});
+document.getElementById('audioFile').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ audio.src=URL.createObjectURL(file);
+ document.getElementById('songName').textContent=file.name;
+ audio.play().catch(()=>{});
 });
 </script>
 </body>
 </html>
-
